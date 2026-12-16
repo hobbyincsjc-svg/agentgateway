@@ -5,20 +5,20 @@ import { createContext, useContext, useEffect, useState } from 'react';
 export type ThemeMode = 'light' | 'dark';
 
 // Mirrors the :root and [data-theme='dark'] vars in styles.css. `primary` is the fill (white text on
-// it), `primaryText` the ink; dark mode needs both because no one purple passes 4.5:1 for each.
+// it), `primaryText` the ink; dark mode needs both because no one ember orange passes 4.5:1 for each.
 const palettes = {
 	light: {
-		primary: '#8023c3',
-		primaryText: '#8023c3',
-		primaryStrong: '#681aa2',
-		bg: '#f8f9fb',
+		primary: '#e8590c',
+		primaryText: '#c2410c',
+		primaryStrong: '#9a3412',
+		bg: '#f3f5f8',
 		surface: '#ffffff',
-		surface2: '#f3f4f6',
-		text: '#151927',
-		muted: '#667085',
-		line: '#e5e7eb',
-		lineStrong: '#7d8594',
-		accentSoft: '#f4e8ff',
+		surface2: '#ebeef3',
+		text: '#0f172a',
+		muted: '#64748b',
+		line: '#e2e8f0',
+		lineStrong: '#94a3b8',
+		accentSoft: '#fff1e7',
 		ok: '#027a48',
 		okBg: '#ecfdf3',
 		warn: '#b7791f',
@@ -29,27 +29,27 @@ const palettes = {
 		info: '#175cd3',
 		infoBg: '#eff8ff',
 		// surface-2 55% over surface, as the old table header.
-		tableHeaderBg: '#f8f9fa',
-		buttonBorder: '#d1d5db',
-		popoverShadow: '0 6px 14px rgb(16 24 40 / 0.08)',
+		tableHeaderBg: '#f1f4f8',
+		buttonBorder: '#cbd5e1',
+		popoverShadow: '0 10px 28px rgb(15 23 42 / 0.1)',
 		// Selected menu option: a deeper tint than hover, 6:1 text.
-		optionSelectedBg: '#e2c6fa',
-		optionSelectedText: '#681aa2',
-		tagBg: 'rgba(21, 25, 39, 0.07)',
-		tagText: 'rgba(21, 25, 39, 0.85)'
+		optionSelectedBg: '#ffd8bf',
+		optionSelectedText: '#9a3412',
+		tagBg: 'rgba(15, 23, 42, 0.07)',
+		tagText: 'rgba(15, 23, 42, 0.85)'
 	},
 	dark: {
-		primary: '#9333ea',
-		primaryText: '#c084fc',
-		primaryStrong: '#c084fc',
-		bg: '#030712',
-		surface: '#10141f',
-		surface2: '#1c2029',
-		text: '#f2f5f8',
-		muted: '#9ca3af',
-		line: '#1f2937',
-		lineStrong: '#6b7280',
-		accentSoft: '#251333',
+		primary: '#f97316',
+		primaryText: '#fdba74',
+		primaryStrong: '#fdba74',
+		bg: '#080b11',
+		surface: '#11161f',
+		surface2: '#1b222e',
+		text: '#f1f5f9',
+		muted: '#94a3b8',
+		line: '#243041',
+		lineStrong: '#64748b',
+		accentSoft: '#2a160c',
 		ok: '#63d799',
 		okBg: '#14251b',
 		warn: '#f2bd5c',
@@ -59,13 +59,13 @@ const palettes = {
 		badBg: '#2c1918',
 		info: '#84caff',
 		infoBg: '#102235',
-		tableHeaderBg: '#171b25',
-		buttonBorder: '#374151',
-		popoverShadow: '0 8px 18px rgb(0 0 0 / 0.24)',
-		optionSelectedBg: '#44206a',
-		optionSelectedText: '#e9d5ff',
-		tagBg: 'rgba(242, 245, 248, 0.07)',
-		tagText: 'rgba(242, 245, 248, 0.85)'
+		tableHeaderBg: '#161c27',
+		buttonBorder: '#334155',
+		popoverShadow: '0 12px 30px rgb(0 0 0 / 0.34)',
+		optionSelectedBg: '#7c2d12',
+		optionSelectedText: '#ffedd5',
+		tagBg: 'rgba(241, 245, 249, 0.07)',
+		tagText: 'rgba(241, 245, 249, 0.85)'
 	}
 } as const;
 
@@ -110,13 +110,14 @@ function themeConfig(mode: ThemeMode): ThemeConfig {
 			colorLinkHover: c.primaryText,
 			fontFamily: 'var(--font-sans)',
 			controlHeight: 36,
-			borderRadius: 6
+			borderRadius: 10
 		},
 		components: {
 			Alert: {
 				defaultPadding: '12px 14px',
 				withDescriptionPadding: '12px 14px',
-				withDescriptionIconSize: 18
+				withDescriptionIconSize: 18,
+				borderRadiusLG: 12
 			},
 			Breadcrumb: {
 				itemColor: c.muted,
@@ -126,9 +127,10 @@ function themeConfig(mode: ThemeMode): ThemeConfig {
 			},
 			Button: {
 				fontWeight: 500,
-				paddingInline: 12,
+				paddingInline: 14,
 				contentFontSizeSM: 12,
 				paddingInlineSM: 8,
+				borderRadius: 10,
 				defaultBorderColor: c.buttonBorder,
 				defaultColor: c.text,
 				// Hover and press only shade the background, as the old buttons did.
@@ -148,11 +150,11 @@ function themeConfig(mode: ThemeMode): ThemeConfig {
 				defaultShadow: 'none',
 				primaryShadow: 'none'
 			},
-			Tag: { defaultBg: c.tagBg, defaultColor: c.tagText, fontSizeSM: 11, borderRadiusSM: 5 },
+			Tag: { defaultBg: c.tagBg, defaultColor: c.tagText, fontSizeSM: 11, borderRadiusSM: 6 },
 			Empty: { colorTextDescription: c.text },
 			Checkbox: { colorBorder: c.lineStrong },
 			Switch: { colorTextQuaternary: c.lineStrong, colorTextTertiary: c.muted },
-			Layout: { bodyBg: c.bg, siderBg: c.surface, headerBg: c.surface },
+			Layout: { bodyBg: c.bg, siderBg: 'transparent', headerBg: 'transparent' },
 			Menu: {
 				itemBg: 'transparent',
 				subMenuItemBg: 'transparent',
@@ -164,23 +166,29 @@ function themeConfig(mode: ThemeMode): ThemeConfig {
 				itemSelectedColor: c.primaryText,
 				groupTitleColor: c.muted,
 				activeBarBorderWidth: 0,
-				itemHeight: 28,
+				itemHeight: 30,
 				// Vertical margins collapse, so 2 gives the old 2px gap between items.
 				itemMarginBlock: 2,
 				itemMarginInline: 0,
-				itemBorderRadius: 6,
-				itemPaddingInline: 9,
+				itemBorderRadius: 8,
+				itemPaddingInline: 10,
 				iconMarginInlineEnd: 10
 			},
 			// The old inputs used the browser's normal line height, which sets textarea height.
-			Input: { ...control, lineHeight: 17 / 14, paddingBlock: 9, paddingInline: 10 },
-			InputNumber: control,
+			Input: {
+				...control,
+				lineHeight: 17 / 14,
+				paddingBlock: 9,
+				paddingInline: 10,
+				borderRadius: 10
+			},
+			InputNumber: { ...control, borderRadius: 10 },
 			Select: {
 				...control,
 				controlHeight: 40,
 				// Arrow and clear icons, which were text-coloured before.
 				colorTextQuaternary: c.text,
-				// Active options are light purple as the old menus; selected ones a deeper purple.
+				// Active options use the soft ember tint; selected ones a deeper amber.
 				optionHeight: 36,
 				optionPadding: '7px 8px',
 				optionActiveBg: c.accentSoft,
@@ -188,16 +196,16 @@ function themeConfig(mode: ThemeMode): ThemeConfig {
 				optionSelectedColor: c.optionSelectedText,
 				optionSelectedFontWeight: 500,
 				controlItemBgActiveHover: c.optionSelectedBg,
-				borderRadiusLG: 6
+				borderRadiusLG: 10
 			},
-			DatePicker: { ...control, colorTextQuaternary: c.text, presetsWidth: 180 },
+			DatePicker: { ...control, colorTextQuaternary: c.text, presetsWidth: 180, borderRadius: 10 },
 			Dropdown: {
 				paddingBlock: 8,
 				controlPaddingHorizontal: 10,
 				fontSize: 13,
 				lineHeight: 16 / 13,
 				paddingXXS: 6,
-				borderRadiusSM: 6,
+				borderRadiusSM: 8,
 				controlItemBgHover: c.surface2
 			},
 			// Paddings and the footer divider live in styles.css (.confirm-dialog).
@@ -205,13 +213,14 @@ function themeConfig(mode: ThemeMode): ThemeConfig {
 				titleFontSize: 16,
 				titleLineHeight: 21 / 16,
 				fontWeightStrong: 700,
-				borderRadiusLG: 8
+				borderRadiusLG: 16
 			},
 			Tooltip: {
 				colorBgSpotlight: c.surface,
 				colorTextLightSolid: c.text,
 				fontSize: 12,
-				maxWidth: 260
+				maxWidth: 260,
+				borderRadius: 8
 			},
 			Tabs: {
 				itemSelectedColor: c.primaryText,
@@ -230,7 +239,8 @@ function themeConfig(mode: ThemeMode): ThemeConfig {
 				itemSelectedBg: c.accentSoft,
 				itemSelectedColor: c.primaryText,
 				// Outlines the selected option so it reads at a glance in both themes.
-				boxShadowTertiary: `0 0 0 1px ${c.primaryText}`
+				boxShadowTertiary: `0 0 0 1px ${c.primaryText}`,
+				borderRadius: 10
 			},
 			// Uppercase and letter-spacing for headers live in styles.css (no tokens for them).
 			Table: {
@@ -245,7 +255,8 @@ function themeConfig(mode: ThemeMode): ThemeConfig {
 				cellPaddingBlockSM: 9,
 				cellPaddingInlineSM: 10,
 				lineHeight: 1.25,
-				rowHoverBg: `${c.text}14`
+				rowHoverBg: `${c.text}14`,
+				borderRadius: 12
 			}
 		}
 	};

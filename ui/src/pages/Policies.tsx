@@ -486,7 +486,7 @@ function PolicyTileContent(props: {
 					<Icon size={18} />
 				</span>
 				<span className="policy-tile-badges">
-					{props.policy.note ? <Tag color="purple">{props.policy.note}</Tag> : null}
+					{props.policy.note ? <Tag color="orange">{props.policy.note}</Tag> : null}
 					{props.policy.enabled || !props.policy.note ? (
 						<Tag color={props.policy.enabled ? 'success' : undefined}>
 							{props.policy.enabled ? 'enabled' : 'disabled'}

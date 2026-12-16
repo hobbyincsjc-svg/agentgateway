@@ -1,18 +1,18 @@
 :root {
 	color-scheme: light;
-	--bg: #f8f9fb;
+	--bg: #f3f5f8;
 	--surface: #ffffff;
-	--surface-2: #f3f4f6;
-	--surface-3: #eef0f4;
-	--text: #151927;
-	--muted: #667085;
-	--line: #e5e7eb;
-	--line-strong: #d1d5db;
-	--placeholder: #98a2b3;
-	--primary: #8023c3;
-	--primary-strong: #681aa2;
-	--accent: #8023c3;
-	--accent-soft: #f4e8ff;
+	--surface-2: #ebeef3;
+	--surface-3: #e4e9f0;
+	--text: #0f172a;
+	--muted: #64748b;
+	--line: #e2e8f0;
+	--line-strong: #cbd5e1;
+	--placeholder: #94a3b8;
+	--primary: #e8590c;
+	--primary-strong: #9a3412;
+	--accent: #e8590c;
+	--accent-soft: #fff1e7;
 	--warn: #b7791f;
 	--warn-text: #92400e;
 	--warn-bg: #fff7e6;
@@ -22,9 +22,10 @@
 	--bad-bg: #fff0ee;
 	--ok: #027a48;
 	--ok-bg: #ecfdf3;
-	--shadow: 0 1px 2px rgb(16 24 40 / 0.035);
-	--shadow-popover: 0 6px 14px rgb(16 24 40 / 0.08);
-	--shadow-drawer: -8px 0 18px rgb(16 24 40 / 0.08);
+	--shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+	--shadow-popover: 0 10px 28px rgb(15 23 42 / 0.1);
+	--shadow-drawer: -12px 0 28px rgb(15 23 42 / 0.1);
+	--radius: 12px;
 	--font-sans:
 		'Geist Sans', 'Aptos', 'Segoe UI Variable', 'Segoe UI', ui-sans-serif, system-ui, -apple-system,
 		BlinkMacSystemFont, sans-serif;
@@ -58,19 +59,19 @@ samp,
 
 :root[data-theme='dark'] {
 	color-scheme: dark;
-	--bg: #030712;
-	--surface: #10141f;
-	--surface-2: #1c2029;
-	--surface-3: #242938;
-	--text: #f2f5f8;
-	--muted: #9ca3af;
-	--line: #1f2937;
-	--line-strong: #374151;
-	--placeholder: #6b7280;
-	--primary: #a855f7;
-	--primary-strong: #c084fc;
-	--accent: #a855f7;
-	--accent-soft: #251333;
+	--bg: #080b11;
+	--surface: #11161f;
+	--surface-2: #1b222e;
+	--surface-3: #242c3a;
+	--text: #f1f5f9;
+	--muted: #94a3b8;
+	--line: #243041;
+	--line-strong: #334155;
+	--placeholder: #64748b;
+	--primary: #f97316;
+	--primary-strong: #fdba74;
+	--accent: #f97316;
+	--accent-soft: #2a160c;
 	--warn: #f2bd5c;
 	--warn-text: #f2bd5c;
 	--warn-bg: #2b2315;
@@ -80,9 +81,9 @@ samp,
 	--bad-bg: #2c1918;
 	--ok: #63d799;
 	--ok-bg: #14251b;
-	--shadow: 0 1px 2px rgb(0 0 0 / 0.16);
-	--shadow-popover: 0 8px 18px rgb(0 0 0 / 0.24);
-	--shadow-drawer: -8px 0 18px rgb(0 0 0 / 0.22);
+	--shadow: 0 1px 2px rgb(0 0 0 / 0.22);
+	--shadow-popover: 0 12px 30px rgb(0 0 0 / 0.34);
+	--shadow-drawer: -12px 0 28px rgb(0 0 0 / 0.3);
 }
 
 ::selection {
@@ -109,9 +110,22 @@ body {
 body {
 	margin: 0;
 	min-width: 320px;
-	background: var(--bg);
+	background:
+		radial-gradient(
+			1200px 520px at 12% -8%,
+			color-mix(in srgb, var(--primary) 14%, transparent),
+			transparent 58%
+		),
+		radial-gradient(
+			900px 480px at 92% 0%,
+			color-mix(in srgb, var(--primary) 8%, transparent),
+			transparent 55%
+		),
+		var(--bg);
+	background-attachment: fixed;
 	color: var(--text);
 	font-size: 14px;
+	letter-spacing: -0.011em;
 	-webkit-font-smoothing: antialiased;
 }
 
@@ -201,8 +215,11 @@ a {
 	height: 100dvh;
 	overflow: hidden;
 	overscroll-behavior: contain;
-	border-right: 1px solid var(--line);
-	padding: 14px;
+	border-right: 1px solid color-mix(in srgb, var(--line) 88%, transparent);
+	background: color-mix(in srgb, var(--surface) 82%, transparent);
+	backdrop-filter: blur(18px) saturate(1.2);
+	-webkit-backdrop-filter: blur(18px) saturate(1.2);
+	padding: 16px 14px;
 	scrollbar-gutter: stable;
 }
 
@@ -257,10 +274,11 @@ a {
 }
 
 .nav-list .ant-menu-item-group-title {
-	padding: 9px 8px 2px;
+	padding: 12px 10px 4px;
 	font-size: 11px;
 	line-height: normal;
 	font-weight: 700;
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
 }
 
@@ -327,9 +345,11 @@ a {
 	align-items: center;
 	justify-content: space-between;
 	height: auto;
-	min-height: 58px;
-	border-bottom: 1px solid var(--line);
-	background: var(--bg);
+	min-height: 60px;
+	border-bottom: 1px solid color-mix(in srgb, var(--line) 88%, transparent);
+	background: color-mix(in srgb, var(--bg) 78%, transparent);
+	backdrop-filter: blur(16px) saturate(1.15);
+	-webkit-backdrop-filter: blur(16px) saturate(1.15);
 	padding: 10px 28px;
 	line-height: normal;
 }
@@ -358,8 +378,12 @@ a {
 	width: 28px;
 	height: 28px;
 	border-radius: 50%;
-	background: var(--accent-soft);
-	color: var(--primary);
+	background: linear-gradient(
+		145deg,
+		color-mix(in srgb, var(--primary) 82%, white),
+		var(--primary-strong)
+	);
+	color: #fff;
 	font-size: 11px;
 	font-weight: 600;
 }
@@ -379,8 +403,10 @@ a {
 	width: min(280px, calc(100vw - 32px));
 	padding: 6px;
 	border: 1px solid var(--line-strong);
-	border-radius: 8px;
-	background: var(--surface);
+	border-radius: 14px;
+	background: color-mix(in srgb, var(--surface) 92%, transparent);
+	backdrop-filter: blur(14px);
+	-webkit-backdrop-filter: blur(14px);
 	box-shadow: var(--shadow-popover);
 }
 
@@ -538,7 +564,9 @@ a {
 }
 
 .page-header h2 {
-	font-size: 24px;
+	font-size: 26px;
+	font-weight: 650;
+	letter-spacing: -0.03em;
 }
 
 .page-header p,
@@ -599,9 +627,9 @@ td.row-actions > * + * {
 }
 
 .panel {
-	border: 1px solid var(--line);
-	border-radius: 8px;
-	background: var(--surface);
+	border: 1px solid color-mix(in srgb, var(--line) 92%, transparent);
+	border-radius: var(--radius);
+	background: color-mix(in srgb, var(--surface) 94%, transparent);
 	padding: 18px;
 	box-shadow: var(--shadow);
 }
@@ -1779,7 +1807,7 @@ details summary {
 
 /* The dark primary is too faint as text; use the lighter ink the theme uses for links. */
 :root[data-theme='dark'] .ant-tag.authz-effect.require {
-	color: #c084fc;
+	color: var(--primary-strong);
 }
 
 .ant-tag.mcp-phase {
@@ -1796,7 +1824,7 @@ details summary {
 }
 
 :root[data-theme='dark'] .ant-tag.mcp-phase.request {
-	color: #c084fc;
+	color: var(--primary-strong);
 }
 
 .mcp-processor-list {
@@ -2190,11 +2218,19 @@ details summary {
 	align-items: center;
 	gap: 18px;
 	min-height: 108px;
-	border: 1px solid var(--line);
-	border-radius: 8px;
-	background: var(--surface);
+	border: 1px solid color-mix(in srgb, var(--line) 92%, transparent);
+	border-radius: var(--radius);
+	background: color-mix(in srgb, var(--surface) 94%, transparent);
 	box-shadow: var(--shadow);
 	padding: 18px;
+	transition:
+		border-color 160ms ease,
+		box-shadow 160ms ease;
+}
+
+.surface-row:hover {
+	border-color: color-mix(in srgb, var(--primary) 28%, var(--line));
+	box-shadow: var(--shadow-popover);
 }
 
 .surface-row.compact {
@@ -4984,7 +5020,7 @@ textarea {
 	transition: none;
 }
 
-/* No token for active text; dark uses the lighter purple, as #a855f7 fails 4.5:1. */
+/* No token for active text; dark uses the lighter ember ink, as the fill orange fails 4.5:1. */
 .ant-select-dropdown:not(.multi-check-menu)
 	.ant-select-item-option-active:not(.ant-select-item-option-selected) {
 	color: var(--primary);
@@ -4996,7 +5032,7 @@ textarea {
 	color: var(--primary-strong);
 }
 
-/* Grey descriptions fail contrast on the purple highlights. */
+/* Grey descriptions fail contrast on the accent highlights. */
 :is(.ant-select-item-option-active, .ant-select-item-option-selected) .custom-select-copy > small {
 	color: inherit;
 }
@@ -6051,15 +6087,29 @@ textarea {
 	display: grid;
 	place-items: center;
 	padding: 24px;
+	background:
+		radial-gradient(
+			900px 420px at 18% 12%,
+			color-mix(in srgb, var(--primary) 22%, transparent),
+			transparent 60%
+		),
+		radial-gradient(
+			700px 380px at 88% 78%,
+			color-mix(in srgb, var(--primary) 12%, transparent),
+			transparent 58%
+		),
+		var(--bg);
 }
 
 .login-card {
 	width: min(400px, 100%);
-	padding: 32px;
-	border: 1px solid var(--line);
-	border-radius: 8px;
-	background: var(--surface);
-	box-shadow: var(--shadow);
+	padding: 36px;
+	border: 1px solid color-mix(in srgb, var(--line) 90%, transparent);
+	border-radius: 20px;
+	background: color-mix(in srgb, var(--surface) 90%, transparent);
+	backdrop-filter: blur(18px) saturate(1.15);
+	-webkit-backdrop-filter: blur(18px) saturate(1.15);
+	box-shadow: var(--shadow-popover);
 }
 
 .login-brand {
@@ -6159,7 +6209,7 @@ textarea {
 	border-end-end-radius: 7px;
 }
 
-/* Raised so its purple outline isn't covered by the next option's border. */
+/* Raised so its accent outline isn't covered by the next option's border. */
 .segmented-buttons .ant-segmented-item-selected {
 	position: relative;
 	z-index: 1;

@@ -20,7 +20,7 @@
 	max-width: calc(100% - 40px);
 }
 
-/* A filter narrowed from "All" is tinted, with a purple icon and "+n", as on main. */
+/* A filter narrowed from "All" is tinted, with an accent icon and "+n", as on main. */
 .multi-check .ant-select:has(.ant-select-selection-item) {
 	border-color: color-mix(in srgb, var(--primary) 34%, var(--line-strong));
 	background: color-mix(in srgb, var(--primary) 4%, var(--surface));
@@ -42,7 +42,7 @@
 	.ant-select:has(.ant-select-selection-item)
 	.ant-select-prefix,
 :root[data-theme='dark'] .multi-check .ant-select-content-item-rest .ant-select-selection-item {
-	color: #c084fc;
+	color: var(--primary-strong);
 }
 
 .multi-check > span {
@@ -62,9 +62,10 @@
 	min-width: 0;
 	overflow: hidden;
 	border: 1px solid var(--line);
-	border-radius: 8px;
+	border-radius: 14px;
 	background: var(--surface);
 	padding: 12px 12px 10px;
+	box-shadow: var(--shadow);
 }
 
 .analytics-chart-frame.compact {

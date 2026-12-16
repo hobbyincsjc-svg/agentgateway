@@ -309,7 +309,7 @@ export function McpServersPage() {
 										<Button size="small" icon={<ShieldCheck size={14} />}>
 											Policies
 											{overrides ? (
-												<Tag color="purple">
+												<Tag color="orange">
 													{overrides} {overrides === 1 ? 'override' : 'overrides'}
 												</Tag>
 											) : null}
@@ -322,7 +322,7 @@ export function McpServersPage() {
 									>
 										Settings
 										{settingOverrides ? (
-											<Tag color="purple">
+											<Tag color="orange">
 												{settingOverrides} {settingOverrides === 1 ? 'override' : 'overrides'}
 											</Tag>
 										) : null}
@@ -802,7 +802,7 @@ export function McpSettingsDrawer(props: {
 					}
 					summary={
 						props.endpoint && Object.keys(serverOverrides).length > 0 ? (
-							<Tag color="purple">override</Tag>
+							<Tag color="orange">override</Tag>
 						) : undefined
 					}
 				>
