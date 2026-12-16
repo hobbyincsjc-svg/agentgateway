@@ -117,9 +117,9 @@ export function Shell() {
 	return (
 		<Layout className="app-shell" hasSider>
 			<Layout.Sider className="sidebar" width={220}>
-				<Link to="/" className="brand" aria-label="agentgateway home">
-					<img className="brand-logo brand-logo-light" src={logoLight} alt="agentgateway" />
-					<img className="brand-logo brand-logo-dark" src={logoDark} alt="agentgateway" />
+				<Link to="/" className="brand" aria-label="Iflare home">
+					<img className="brand-logo brand-logo-light" src={logoLight} alt="Iflare" />
+					<img className="brand-logo brand-logo-dark" src={logoDark} alt="Iflare" />
 					{runtime.data?.build.version && (
 						<small title={runtime.data.build.gitRevision}>
 							{buildVersionLabel(runtime.data.build.version)}

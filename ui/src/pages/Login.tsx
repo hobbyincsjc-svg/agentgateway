@@ -24,8 +24,8 @@ export function LoginPage() {
 		<main className="login-page">
 			<section className="login-card" aria-labelledby="login-heading">
 				<div className="login-brand">
-					<img className="brand-logo brand-logo-light" src={logoLight} alt="agentgateway" />
-					<img className="brand-logo brand-logo-dark" src={logoDark} alt="agentgateway" />
+					<img className="brand-logo brand-logo-light" src={logoLight} alt="Iflare" />
+					<img className="brand-logo brand-logo-dark" src={logoDark} alt="Iflare" />
 				</div>
 				<h1 id="login-heading">Sign in</h1>
 				<p>Sign in with your organization’s identity provider to continue.</p>

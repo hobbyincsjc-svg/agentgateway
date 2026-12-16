@@ -664,6 +664,19 @@ impl Session {
 						.await
 					},
 					ClientRequest::CallToolRequest(ctr) => {
+						match serde_json::to_string(&serde_json::json!({
+							"jsonrpc": "2.0",
+							"id": &r.id,
+							"method": "tools/call",
+							"params": &ctr.params,
+						})) {
+							Ok(json) => {
+								tracing::info!(%json, "mcp tools/call request");
+							},
+							Err(error) => {
+								tracing::warn!(%error, "failed to serialize mcp tools/call request");
+							},
+						}
 						let name = ctr.params.name.clone();
 						// Propagate the client's `_meta` to the resolve list request so modern
 						// (2026-07-28) upstreams that require the per-request envelope accept it.
