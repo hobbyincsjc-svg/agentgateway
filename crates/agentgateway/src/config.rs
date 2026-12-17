@@ -504,6 +504,7 @@ pub fn parse_config(
 		admin_runtime_handle: None,
 		budget_policy: Arc::new(crate::http::budget::BudgetPolicy::default()),
 		config_reload_status: Arc::new(crate::ConfigReloadStatus::default()),
+		llm_interrogator: Arc::new(arc_swap::ArcSwapOption::empty()),
 		termination_max_deadline,
 		tracing: raw
 			.tracing

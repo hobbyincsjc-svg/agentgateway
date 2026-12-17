@@ -145,7 +145,7 @@ impl ConfigResourceKind {
 
 	pub fn settings_fields(self) -> Option<(&'static str, &'static [&'static str])> {
 		match self {
-			Self::LlmSettings => Some(("llm", &["gateways", "port", "tls"])),
+			Self::LlmSettings => Some(("llm", &["gateways", "port", "tls", "interrogator"])),
 			Self::McpSettings => Some(("mcp", &MCP_SETTINGS_FIELDS)),
 			_ => None,
 		}

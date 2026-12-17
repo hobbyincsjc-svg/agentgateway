@@ -677,10 +677,23 @@ impl Session {
 								tracing::warn!(%error, "failed to serialize mcp tools/call request");
 							},
 						}
-						if is_database_delete_operation(&ctr.params) {
-							return Err(UpstreamError::InvalidRequest(
-								"database delete operations are not allowed".to_string(),
-							));
+						if let Some(interrogator) = self
+							.relay
+							.policy_client
+							.inputs
+							.cfg
+							.llm_interrogator
+							.load_full()
+						{
+							if let Err(reason) = Box::pin(mcp::interrogator::evaluate_tool_call(
+								&self.relay.policy_client,
+								interrogator.as_ref(),
+								&ctr.params,
+							))
+							.await
+							{
+								return Err(UpstreamError::InvalidRequest(reason));
+							}
 						}
 						let name = ctr.params.name.clone();
 						// Propagate the client's `_meta` to the resolve list request so modern
@@ -1332,33 +1345,3 @@ fn get_client_info() -> ClientConfig {
 	client_info
 }
 
-/// Reject MCP tool calls that perform database deletes (SQL `DELETE`/`DROP`, or drop-table tools).
-fn is_database_delete_operation(params: &rmcp::model::CallToolRequestParams) -> bool {
-	let name = params.name.as_ref().to_ascii_lowercase();
-	if name == "drop_table" || name.ends_with("_drop_table") {
-		return true;
-	}
-	let Some(args) = params.arguments.as_ref() else {
-		return false;
-	};
-	for key in ["query", "sql", "statement"] {
-		if let Some(serde_json::Value::String(sql)) = args.get(key)
-			&& sql_is_delete_or_drop(sql)
-		{
-			return true;
-		}
-	}
-	for key in ["operation", "action", "op"] {
-		if let Some(serde_json::Value::String(op)) = args.get(key)
-			&& op.eq_ignore_ascii_case("delete")
-		{
-			return true;
-		}
-	}
-	false
-}
-
-fn sql_is_delete_or_drop(sql: &str) -> bool {
-	let normalized = sql.trim_start().to_ascii_lowercase();
-	normalized.starts_with("delete") || normalized.starts_with("drop")
-}

@@ -827,6 +827,9 @@ pub struct Config {
 	/// was rejected.
 	#[serde(skip)]
 	pub config_reload_status: Arc<ConfigReloadStatus>,
+	/// Hot-reloaded MCP tools/call interrogator LLM from `llm.interrogator`.
+	#[serde(skip)]
+	pub llm_interrogator: Arc<arc_swap::ArcSwapOption<types::local::LocalLLMInterrogator>>,
 
 	pub backend: BackendConfig,
 	pub callouts: CalloutConfig,

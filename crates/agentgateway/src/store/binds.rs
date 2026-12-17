@@ -1725,6 +1725,15 @@ impl Store {
 		self.backends.get(r).cloned()
 	}
 
+	/// Returns any configured LLM model router backend, used for internal policy calls.
+	pub fn find_llm_router_backend(&self) -> Option<Arc<BackendWithPolicies>> {
+		self
+			.backends
+			.values()
+			.find(|backend| matches!(backend.backend, Backend::LLMRouter(_, _)))
+			.cloned()
+	}
+
 	#[instrument(
         level = Level::INFO,
         name="remove_bind",

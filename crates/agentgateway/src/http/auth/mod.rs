@@ -126,6 +126,12 @@ pub struct BackendAuth {
 	pub credentials: Vec<BackendAuthCredential>,
 }
 
+/// When present on a request, replaces configured backend auth for this call.
+/// Used by internal callouts (such as the MCP interrogator) that need different
+/// credentials than the selected model's provider.
+#[derive(Clone, Debug)]
+pub struct OverrideBackendAuth(pub BackendAuth);
+
 #[derive(Debug, thiserror::Error)]
 pub enum BackendAuthError {
 	#[error(transparent)]

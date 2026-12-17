@@ -345,6 +345,8 @@ pub struct NormalizedLocalConfig {
 	pub(crate) session_attribute: Option<Arc<crate::cel::Expression>>,
 	#[serde(skip)]
 	pub(crate) budget_registration: crate::http::budget::BudgetRegistration,
+	#[serde(skip)]
+	pub(crate) llm_interrogator: Option<Arc<LocalLLMInterrogator>>,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub model_catalog: Option<Vec<crate::ModelCatalogSource>>,
 	pub binds: Vec<BindSnapshot>,
@@ -481,6 +483,31 @@ pub struct LocalLLMConfig {
 	/// policies defines policies for handling incoming requests, before a model is selected
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	policies: Option<LocalLLMPolicy>,
+	/// interrogator configures an LLM used to approve or deny MCP tools/call requests
+	/// (for example, blocking destructive database operations).
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	interrogator: Option<LocalLLMInterrogator>,
+}
+
+/// An LLM that evaluates MCP tool calls before they are forwarded upstream.
+#[apply(schema_de!)]
+pub struct LocalLLMInterrogator {
+	/// Model name from `llm.models` or `llm.virtualModels` used for the evaluation.
+	pub model: String,
+	/// API key for the interrogator call. When set, overrides the selected model's
+	/// provider credentials so a different account can be used for tool-call review.
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub api_key: Option<SecretFromFile>,
+	/// System prompt sent to the interrogator. A built-in default is used when omitted.
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub system_prompt: Option<String>,
+	/// When false, the interrogator is configured but not invoked. Defaults to true.
+	#[serde(default = "default_true")]
+	pub enabled: bool,
+}
+
+fn default_true() -> bool {
+	true
 }
 
 #[apply(schema_de!)]
@@ -1008,6 +1035,12 @@ pub struct SecretFromFile(
 	)]
 	SecretString,
 );
+
+impl SecretFromFile {
+	pub fn secret(&self) -> &SecretString {
+		&self.0
+	}
+}
 
 #[apply(schema_de!)]
 #[derive(Default)]
@@ -3640,7 +3673,13 @@ async fn convert(
 		}
 	}
 
-	if let Some(llm_config) = llm {
+	let mut llm_interrogator = None;
+	if let Some(mut llm_config) = llm {
+		llm_interrogator = llm_config
+			.interrogator
+			.take()
+			.filter(|interrogator| interrogator.enabled && !interrogator.model.trim().is_empty())
+			.map(Arc::new);
 		if llm_config.gateways.is_empty() {
 			let (llm_bind, llm_routes, llm_policies, llm_backends) = Box::pin(convert_llm_config(
 				resources,
@@ -3744,6 +3783,7 @@ async fn convert(
 		standard_attributes,
 		session_attribute,
 		budget_registration: Default::default(),
+		llm_interrogator,
 		model_catalog,
 		binds: all_binds,
 		listener_routes: all_listener_routes,
@@ -4986,6 +5026,7 @@ async fn convert_llm_config(
 		models,
 		virtual_models,
 		policies,
+		interrogator: _,
 	} = llm_config;
 	let path_prefix = path_prefix.trim_end_matches('/');
 	if !path_prefix.is_empty()

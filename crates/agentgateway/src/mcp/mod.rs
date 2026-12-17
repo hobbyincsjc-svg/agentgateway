@@ -3,6 +3,7 @@ pub(crate) mod auth;
 pub(crate) mod dns_rebinding;
 pub(crate) mod guardrails;
 mod handler;
+pub(crate) mod interrogator;
 mod listcache;
 mod mergestream;
 mod rbac;

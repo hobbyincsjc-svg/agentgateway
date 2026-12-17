@@ -398,7 +398,15 @@ export function HomePage() {
 			{llmSettingsOpen ? (
 				<LlmSettingsDrawer
 					config={hybrid ? { gateways } : rawConfig.data}
-					llm={llmSettings.merged}
+					llm={{
+						...llmSettings.merged,
+						models: models,
+						virtualModels: virtualModels.map(resource => resource.value)
+					}}
+					modelNames={[
+						...models.map(model => model.name),
+						...virtualModels.map(resource => resource.value.name)
+					]}
 					databaseBacked={hybrid}
 					readOnlyFields={fileOwnedLlmSettings}
 					help={help}

@@ -474,7 +474,11 @@ async fn apply_backend_policies(
 		.apply("backend ext authz", &client, log, req, rp.headers())
 		.await?;
 
-	if let Some(auth) = backend_auth {
+	let override_auth = req
+		.extensions()
+		.get::<auth::OverrideBackendAuth>()
+		.map(|override_auth| override_auth.0.clone());
+	if let Some(auth) = override_auth.as_ref().or(backend_auth.as_ref()) {
 		auth::apply_backend_auth(&backend_info, auth, req).await?;
 		dtrace::snapshot!(Request, "backend auth", &req);
 	}
@@ -3316,9 +3320,15 @@ async fn send_backend_call(
 			// should capture the final (signed) headers, and AWS session tag
 			// expressions need the extensions (JWT claims, etc.) the snapshot clears.
 			apply_auto_hostname(&mut req, &backend_call.target)?;
+			let override_auth = req
+				.extensions()
+				.get::<auth::OverrideBackendAuth>()
+				.map(|override_auth| override_auth.0.clone());
 			auth::apply_late_backend_auth(
 				&inputs.upstream,
-				backend_call.backend_policies.backend_auth.as_ref(),
+				override_auth
+					.as_ref()
+					.or(backend_call.backend_policies.backend_auth.as_ref()),
 				&mut req,
 			)
 			.assert_size::<{ LATE_BACKEND_AUTH_FUTURE_SIZE }>()
@@ -3342,9 +3352,15 @@ async fn send_backend_call(
 		llm.provider.strip_browser_cors_headers(&mut req);
 		apply_auto_hostname(&mut req, &backend_call.target)?;
 		// Some auth types (AWS) need to be applied after all request processing
+		let override_auth = req
+			.extensions()
+			.get::<auth::OverrideBackendAuth>()
+			.map(|override_auth| override_auth.0.clone());
 		auth::apply_late_backend_auth(
 			&inputs.upstream,
-			backend_call.backend_policies.backend_auth.as_ref(),
+			override_auth
+				.as_ref()
+				.or(backend_call.backend_policies.backend_auth.as_ref()),
 			&mut req,
 		)
 		.assert_size::<{ LATE_BACKEND_AUTH_FUTURE_SIZE }>()

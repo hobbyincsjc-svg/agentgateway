@@ -282,6 +282,10 @@ impl LocalClient {
 			.standard_attributes
 			.store(config.standard_attributes);
 		self.config.logging.session.store(config.session_attribute);
+		self
+			.config
+			.llm_interrogator
+			.store(config.llm_interrogator);
 		info!("loaded config from {:?}", self.cfg);
 
 		// Sync binds first, but always run discovery sync even when a new bind cannot open.

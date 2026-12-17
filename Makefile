@@ -71,6 +71,13 @@ build: $(UI_PREREQ)
 build-target: $(UI_PREREQ)
 	cargo build $(UI_FEATURE) $(CARGO_BUILD_ARGS) --target $(TARGET) --profile $(PROFILE)
 
+PREFIX ?= /usr/local
+.PHONY: install
+install:
+	@test -x ./target/release/agentgateway || { echo "missing ./target/release/agentgateway; run 'make build' first" >&2; exit 1; }
+	-pkill -x agentgateway
+	sudo cp ./target/release/agentgateway $(PREFIX)/bin/agentgateway
+
 # Build with the SymCrypt provider instead of the default aws-lc-rs. --no-default-features
 # also drops jemalloc/mimalloc, which the Linux allocator requires, so they are re-added.
 .PHONY: build-symcrypt

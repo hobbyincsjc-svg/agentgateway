@@ -38,7 +38,7 @@ function hasLegacyUiPromptCompletionMappings(add: Record<string, string> | undef
 	);
 }
 
-export const llmSettingsFields = ['gateways', 'port', 'tls'] as const;
+export const llmSettingsFields = ['gateways', 'port', 'tls', 'interrogator'] as const;
 
 export const mcpSettingsFields = [
 	'gateways',

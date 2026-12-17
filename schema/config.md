@@ -6415,6 +6415,12 @@
 |`llm.policies.retry.codes`|[]integer|HTTP response status codes that should be retried. Defaults to none.|
 |`llm.policies.retry.precondition`|string|CEL expression evaluated against the request before any attempt; when `false`,<br>retries are disabled (only the initial attempt is made), e.g. `request.method == "GET"`.<br>Retrying requires buffering the request body in memory for replay, so this lets us skip<br>that cost when the request is known to be non-retriable (e.g. streaming or websockets).|
 |`llm.policies.retry.condition`|string|CEL expression evaluated against each response to decide whether to retry. A response<br>is retried when its status code is in `codes` *or* this expression evaluates to `true`.|
+|`llm.interrogator`|object|interrogator configures an LLM used to approve or deny MCP tools/call requests<br>(for example, blocking destructive database operations).|
+|`llm.interrogator.model`|string|Model name from `llm.models` or `llm.virtualModels` used for the evaluation.|
+|`llm.interrogator.apiKey`|object|API key for the interrogator call. When set, overrides the selected model's<br>provider credentials so a different account can be used for tool-call review.|
+|`llm.interrogator.apiKey.file`|string|Path to a file on disk to load the value from.|
+|`llm.interrogator.systemPrompt`|string|System prompt sent to the interrogator. A built-in default is used when omitted.|
+|`llm.interrogator.enabled`|boolean|When false, the interrogator is configured but not invoked. Defaults to true.|
 |`mcp`|object|mcp defines a set of MCP servers exposed by the proxy. When configured, the MCP servers will be<br>served under the attached `gateways` at /mcp and /sse.<br>All MCP servers listed will be served as a single virtual MCP server.|
 |`mcp.gateways`|string|gateways attaches the MCP routes to named gateways. This can take the form of `<gateway-name>` or `<gateway-name>/<listener-name>` to attach to a specific listener within a gateway.<br>When omitted and a gateway named `default` exists, the MCP routes attach to it unless port is set.|
 |`mcp.port`|integer|port defines the port to serve the LLM routes under. Deprecated; use `gateways` instead.|
@@ -8224,7 +8230,7 @@ Values accepted by the `/api/config/resources/{kind}` API. The JSON schema for e
 |`llm.policy`|`llm.policies.<id>`. Manage `apiKey.keys` through `llm.apiKey`|Field name, such as `apiKey`|Use item `PUT`|
 |`mcp.target`|An item of `mcp.targets[]`|`name`|Yes|
 |`mcp.policy`|`mcp.policies.<id>`|Field name|Use item `PUT`|
-|`llm.settings`|`llm.gateways`, `llm.port`, `llm.tls`|`default`|Yes|
+|`llm.settings`|`llm.gateways`, `llm.port`, `llm.tls`, `llm.interrogator`|`default`|Yes|
 |`mcp.settings`|`mcp.gateways`, `mcp.port`, `mcp.statefulMode`, `mcp.prefixMode`, `mcp.failureMode`, `mcp.sseKeepAlive`, `mcp.dnsRebindingProtection`, `mcp.server`|`default`|Yes|
 |`traffic.gateway`|`gateways.<id>` with a required `name` field|`name`|Yes|
 |`traffic.route`|An item of `routes[]` with a required `name` field|`name`|Yes|

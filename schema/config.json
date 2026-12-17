@@ -13730,6 +13730,17 @@
               "type": "null"
             }
           ]
+        },
+        "interrogator": {
+          "description": "interrogator configures an LLM used to approve or deny MCP tools/call requests\n(for example, blocking destructive database operations).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocalLLMInterrogator"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "additionalProperties": false
@@ -14895,6 +14906,43 @@
       },
       "additionalProperties": false
     },
+    "LocalLLMInterrogator": {
+      "description": "An LLM that evaluates MCP tool calls before they are forwarded upstream.",
+      "type": "object",
+      "properties": {
+        "model": {
+          "description": "Model name from `llm.models` or `llm.virtualModels` used for the evaluation.",
+          "type": "string"
+        },
+        "apiKey": {
+          "description": "API key for the interrogator call. When set, overrides the selected model's\nprovider credentials so a different account can be used for tool-call review.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SecretFromFile"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "systemPrompt": {
+          "description": "System prompt sent to the interrogator. A built-in default is used when omitted.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "enabled": {
+          "description": "When false, the interrogator is configured but not invoked. Defaults to true.",
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "model"
+      ]
+    },
     "LocalSimpleMcpConfig": {
       "type": "object",
       "properties": {
@@ -15486,10 +15534,21 @@
               "type": "null"
             }
           ]
+        },
+        "interrogator": {
+          "description": "interrogator configures an LLM used to approve or deny MCP tools/call requests\n(for example, blocking destructive database operations).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocalLLMInterrogator"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "additionalProperties": false,
-      "description": "`llm.gateways`, `llm.port`, `llm.tls`. ID: `default`."
+      "description": "`llm.gateways`, `llm.port`, `llm.tls`, `llm.interrogator`. ID: `default`."
     },
     "mcp.settings": {
       "type": "object",

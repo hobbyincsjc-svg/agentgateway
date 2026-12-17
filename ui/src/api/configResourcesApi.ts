@@ -30,7 +30,7 @@ export type ConfigResourceKind =
 
 export type PolicyResourceKind = Extract<ConfigResourceKind, `${string}.policy`>;
 
-export type LlmSettingsResource = Pick<LlmConfig, 'gateways' | 'port' | 'tls'>;
+export type LlmSettingsResource = Pick<LlmConfig, 'gateways' | 'port' | 'tls' | 'interrogator'>;
 /** An MCP target; `endpoint` is the path of the endpoint it is served in. */
 export type McpTargetResource = McpTarget & { endpoint?: string };
 export type McpSettingsResource = Partial<Omit<McpConfig, 'targets' | 'policies' | 'endpoints'>> & {
