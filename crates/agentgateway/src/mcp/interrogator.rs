@@ -29,6 +29,10 @@ pub async fn evaluate_tool_call(
 		.find_llm_router_backend()
 		.ok_or_else(|| "interrogator LLM is configured but no LLM router is available".to_string())?;
 
+	let tool_payload = json!({
+		"tool": params.name.as_ref(),
+		"arguments": params.arguments,
+	});
 	let body = json!({
 		"model": interrogator.model,
 		"temperature": 0,
@@ -44,14 +48,16 @@ pub async fn evaluate_tool_call(
 			},
 			{
 				"role": "user",
-				"content": serde_json::to_string_pretty(&json!({
-					"tool": params.name.as_ref(),
-					"arguments": params.arguments,
-				}))
-				.map_err(|error| format!("failed to serialize tool call for interrogator: {error}"))?,
+				"content": serde_json::to_string_pretty(&tool_payload)
+					.map_err(|error| format!("failed to serialize tool call for interrogator: {error}"))?,
 			}
 		],
 	});
+	tracing::info!(
+		model = %interrogator.model,
+		json = %tool_payload,
+		"mcp interrogator request"
+	);
 	let mut req = Request::builder()
 		.method(Method::POST)
 		.uri("http://llm.interrogator.internal/v1/chat/completions")
@@ -73,6 +79,10 @@ pub async fn evaluate_tool_call(
 		.await
 		.map_err(|error| format!("interrogator LLM call failed: {error}"))?;
 	if !resp.status().is_success() {
+		tracing::info!(
+			status = %resp.status(),
+			"mcp interrogator response"
+		);
 		return Err(format!(
 			"interrogator LLM returned status {}",
 			resp.status()
@@ -84,6 +94,12 @@ pub async fn evaluate_tool_call(
 	let content = completion_content(&completion)
 		.ok_or_else(|| "interrogator LLM returned no message content".to_string())?;
 	let decision = parse_decision(&content)?;
+	tracing::info!(
+		allow = decision.allow,
+		reason = decision.reason.as_deref().unwrap_or(""),
+		content = %content,
+		"mcp interrogator response"
+	);
 	if decision.allow {
 		Ok(())
 	} else {

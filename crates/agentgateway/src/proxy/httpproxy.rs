@@ -3549,6 +3549,16 @@ async fn send_backend_call(
 		backend_call.backend_policies.llm_provider.clone(),
 		llm_request,
 	) {
+		// Policy callouts (e.g. MCP interrogator) invoke LLM backends without a RequestLog.
+		let request_snapshot = log.as_ref().and_then(|l| l.request_snapshot.clone());
+		let logging = llm_logging.unwrap_or_else(|| llm::LLMLogging {
+			response: AsyncLog::default(),
+			guardrails: log::GuardrailLog::default(),
+			content: llm::LogContentFields {
+				completion: false,
+				tool_calls: false,
+			},
+		});
 		Box::pin(
 			llm
 				.provider
@@ -3556,8 +3566,8 @@ async fn send_backend_call(
 					policy_client.clone(),
 					llm_request,
 					llm_response_policies,
-					log.as_ref().expect("must be set").request_snapshot.clone(),
-					llm_logging.expect("must be set"),
+					request_snapshot,
+					logging,
 					Some(&inputs.model_catalog),
 					resp,
 				)
@@ -5796,8 +5806,9 @@ impl PolicyClient {
 					pols.into(),
 					None,
 					MustSnapshot::new(&mut req),
-					// Here we don't have a log to pass. MCP and LLM flows expect there to always be a log.
-					// As such, we ensure we ONLY call this with Simple backend type which cannot be MCP/LLM
+					// Policy callouts historically targeted Simple backends only. LLM callouts
+					// (e.g. MCP interrogator) are supported without a RequestLog; response
+					// processing falls back to ephemeral logging sinks.
 					None,
 					&mut response_policies,
 					&mut substrate_state,
